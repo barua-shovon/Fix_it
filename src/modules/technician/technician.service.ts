@@ -1,4 +1,4 @@
-import type { Prisma } from "../../../generated/prisma/client";
+import type { BookingStatus, Prisma } from "../../../generated/prisma/client";
 import { prisma } from "../../lib/prisma";
 import type { Slot, TechnicianPayload } from "./technician.interface";
 
@@ -6,7 +6,7 @@ const createTechnicianProfileDB = async (
   payload: TechnicianPayload,
   userId: string,
 ) => {
-  const { skills, pricing, experience } = payload;
+  const { skills, pricing, experience, image } = payload;
 
   const isTechnicianExist = await prisma.user.findUniqueOrThrow({
     where: { id: userId },
@@ -15,6 +15,7 @@ const createTechnicianProfileDB = async (
   const technician = await prisma.technicianProfile.create({
     data: {
       userId,
+      image,
       skills,
       pricing,
       experience,
@@ -22,6 +23,30 @@ const createTechnicianProfileDB = async (
   });
 
   return technician;
+};
+
+// const getTechnicianProfileDB = async (id: string) => {
+//   const result = await prisma.technicianProfile.findUnique({
+//     where: { userId: id },
+//   });
+
+//   if (!result) {
+//     throw new Error("profile does not exist. create technician profile");
+//   }
+
+//   return result;
+// };
+
+const getTechnicianProfileDB = async (paramsId: string) => {
+  const result = await prisma.technicianProfile.findUnique({
+    where: { userId: paramsId },
+  });
+
+  if (!result) {
+    throw new Error("profile does not exist. create technician profile");
+  }
+
+  return result;
 };
 
 const updateTechnicianProfileDB = async (
@@ -103,11 +128,11 @@ const updateAvailabilitySlot = async (
   return result;
 };
 
-const updateBookingStatusDB = async (id: string) => {
+const updateBookingStatusDB = async (id: string, status: BookingStatus) => {
   const result = await prisma.booking.update({
     where: { id },
     data: {
-      status: "ACCEPTED",
+      status: status,
     },
   });
   return result;
@@ -127,6 +152,16 @@ const getAllTechnicianBookingsDB = async (userId: string) => {
 
   const result = await prisma.booking.findMany({
     where: { technicianId },
+    include: {
+      service: true,
+      slot: true,
+      user: {
+        select: {
+          name: true,
+          email: true
+        }
+      },
+    },
   });
 
   return result;
@@ -175,15 +210,37 @@ const getTechnicianReviewsDB = async (id: string) => {
           reviews: true,
         },
       },
+      availabilities: true,
     },
-
   });
 
   return result;
 };
 
+
+const getTechnicianAvailabilityDB = async(userId: string) =>{
+  const technician = await prisma.technicianProfile.findUnique({
+    where: { userId },
+  });
+
+  if (!technician) {
+    throw new Error(
+      "technician profile doesn't exist. Create a technician profile first",
+    );
+  }
+
+  const result = await prisma.technicianAvailability.findMany({
+    where: { technicianId: technician.id },
+    orderBy: [{ date: "asc" }, { startTime: "asc" }],
+  });
+
+  return result;
+
+}
+
 export const technicianService = {
   createTechnicianProfileDB,
+  getTechnicianProfileDB,
   updateTechnicianProfileDB,
   createAvailabilitySlotDB,
   updateAvailabilitySlot,
@@ -191,4 +248,5 @@ export const technicianService = {
   getAllTechnicianBookingsDB,
   getAllTechnicianDB,
   getTechnicianReviewsDB,
+  getTechnicianAvailabilityDB
 };

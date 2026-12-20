@@ -1,5 +1,6 @@
 model TechnicianProfile{
     id String @id @default(uuid())
+    image String?
     skills Json
     pricing String 
     experience Int

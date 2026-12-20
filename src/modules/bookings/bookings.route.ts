@@ -17,15 +17,13 @@ router.get(
   bookingController.getAllBookings,
 );
 
- 
+//
+// router.get("/:serviceId", bookingController.getBookingsByServiceId);
 
 router.get(
   "/:Id",
   auth(Role.ADMIN, Role.CUSTOMER),
   bookingController.getBookingsDetailsById,
 );
-
-
-
 
 export const bookingRouter = router;

@@ -7,6 +7,27 @@ const router = Router();
 
 // public
 router.get("/", technicianController.getAllTechnician);
+
+// router.get(
+//   "/profile",
+//   auth(Role.TECHNICIAN),
+//   technicianController.getTechnicianProfile,
+// );
+
+router.get("/profile/:id", technicianController.getTechnicianProfile);
+
+router.get(
+  "/bookings",
+  auth(Role.ADMIN, Role.TECHNICIAN),
+  technicianController.getAllTechnicianBookings,
+);
+
+router.get(
+  "/availability",
+  auth(Role.TECHNICIAN),
+  technicianController.getTechnicianAvailability,
+);
+
 router.get("/:id", technicianController.getTechnicianReviews);
 
 router.post(
@@ -14,6 +35,7 @@ router.post(
   auth(Role.ADMIN, Role.TECHNICIAN),
   technicianController.createTechnicianProfile,
 );
+
 router.put(
   "/profile",
   auth(Role.ADMIN, Role.TECHNICIAN),
@@ -36,12 +58,6 @@ router.patch(
   "/bookings/:id",
   auth(Role.ADMIN, Role.TECHNICIAN),
   technicianController.updateBookingStatus,
-);
-
-router.get(
-  "/bookings",
-  auth(Role.ADMIN, Role.TECHNICIAN),
-  technicianController.getAllTechnicianBookings,
 );
 
 export const technicianRouter = router;

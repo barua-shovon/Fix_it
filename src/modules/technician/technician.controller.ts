@@ -22,6 +22,40 @@ const createTechnicianProfile = catchAsync(
   },
 );
 
+// const getTechnicianProfile = catchAsync(
+//   async (req: Request, res: Response, next: NextFunction) => {
+//     const userId = req.user?.id;
+
+//     const result = await technicianService.getTechnicianProfileDB(
+//       userId as string,
+//     );
+
+//     sendResponse(res, {
+//       success: true,
+//       statusCode: httpStatus.OK,
+//       message: "Technician profile has retrieved successfully",
+//       data: result,
+//     });
+//   },
+// );
+
+const getTechnicianProfile = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const paramsId = req.params.id;
+
+    const result = await technicianService.getTechnicianProfileDB(
+      paramsId as string,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Technician profile has retrieved successfully",
+      data: result,
+    });
+  },
+);
+
 const updateTechnicianProfile = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const payload = req.body;
@@ -78,8 +112,24 @@ const updateAvailabilitySlot = catchAsync(
 
 const updateBookingStatus = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
+    const allowedStatuses = [
+      "ACCEPTED",
+      "DECLINED",
+      "IN_PROGRESS",
+      "COMPLETED",
+    ];
+    const status = req.body.status;
+
+    if (!allowedStatuses.includes(status)) {
+      return sendResponse(res, {
+        success: false,
+        statusCode: httpStatus.BAD_REQUEST,
+        message: "invalid status",
+      });
+    }
+
     const id = req.params?.id as string;
-    const result = await technicianService.updateBookingStatusDB(id);
+    const result = await technicianService.updateBookingStatusDB(id, status);
 
     sendResponse(res, {
       success: true,
@@ -134,9 +184,24 @@ const getTechnicianReviews = catchAsync(
   },
 );
 
+const getTechnicianAvailability = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await technicianService.getTechnicianAvailabilityDB(
+      req.user?.id as string,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "availability slots retrieved",
+      data: result,
+    });
+  },
+);
 
 export const technicianController = {
   createTechnicianProfile,
+  getTechnicianProfile,
   updateTechnicianProfile,
   createAvailabilitySlot,
   updateAvailabilitySlot,
@@ -144,4 +209,5 @@ export const technicianController = {
   getAllTechnicianBookings,
   getAllTechnician,
   getTechnicianReviews,
+  getTechnicianAvailability,
 };

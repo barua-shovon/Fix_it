@@ -66,9 +66,24 @@ const getAllBookingsByAdmin = catchAsync(
   },
 );
 
+// const getBookingsByServiceId = catchAsync(
+//   async (req: Request, res: Response, next: NextFunction) => {
+//     const id = req.params.id;
+//     const result = await bookingService.getBookingsByServiceIdDB(id as string);
+
+//     sendResponse(res, {
+//       success: true,
+//       statusCode: httpStatus.OK,
+//       message: "booking retrieved successfully",
+//       data: result,
+//     });
+//   },
+// );
+
 export const bookingController = {
   getAllBookings,
   createBooking,
   getBookingsDetailsById,
-  getAllBookingsByAdmin
+  getAllBookingsByAdmin,
+  // getBookingsByServiceId,
 };

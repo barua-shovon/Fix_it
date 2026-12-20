@@ -39,8 +39,8 @@ const createCheckoutSession = async (bookingId: string) => {
         },
       ],
       metadata: { bookingId: booking.id },
-      success_url: `${config.app_url}/payment/success=true`,
-      cancel_url: `${config.app_url}/payment/success=false`,
+      success_url: `${config.app_url}/payment/success`,
+      cancel_url: `${config.app_url}/payment/cancel`,
     });
 
     const payment = await tx.payment.upsert({

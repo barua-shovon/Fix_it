@@ -1,22 +1,10 @@
 import app from "./app";
-import "dotenv/config";
+import config from "./config";
 
-import { prisma } from "./lib/prisma";
-
-const PORT = process.env.PORT;
-
-async function main() {
-  try {
-    await prisma.$connect();
-    console.log("Connected to the database successfully");
-    app.listen(PORT, () => {
-      console.log(`server is running on  PORT ${PORT}`);
-    });
-  } catch (error) {
-    console.log("Error starting the server :", error);
-    await prisma.$disconnect();
-    process.exit(1);
-  }
+if (config.node_env !== "production") {
+  app.listen(config.port, () => {
+    console.log(`server is running on  PORT ${config.port}`);
+  });
 }
 
-main();
+export default app;

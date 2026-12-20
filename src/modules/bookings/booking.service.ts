@@ -57,6 +57,10 @@ const getAllBookingsDB = async (userId: string) => {
     where: {
       userId,
     },
+    include: {
+      service: true,
+      slot: true,
+    },
   });
 
   return result;
@@ -84,9 +88,20 @@ const getAllBookingsByAdmin = async () => {
   return bookings;
 };
 
+// const getBookingsByServiceIdDB = async (id: string) => {
+//   const bookings = await prisma.booking.findUniqueOrThrow({
+//     where: {
+//       id,
+//     },
+//   });
+
+//   return bookings;
+// };
+
 export const bookingService = {
   createBookingDB,
   getAllBookingsDB,
   getBookingsDetailsByIdDB,
   getAllBookingsByAdmin,
+  // getBookingsByServiceIdDB,
 };

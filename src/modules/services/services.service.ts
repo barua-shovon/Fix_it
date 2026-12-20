@@ -20,7 +20,7 @@ const createServices = async (payload: services, userId: string) => {
 
 // public
 const getAllServiceDB = async (query: IPostQuery) => {
-  const { category, minPrice, maxPrice, search } = query;
+  const { category, minPrice: minPrice, maxPrice, search } = query;
   const whereConditions: Prisma.ServiceWhereInput = {};
 
   if (maxPrice || minPrice) {
